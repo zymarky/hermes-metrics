@@ -57,12 +57,13 @@ def window_info(window):
     name = label.strip().lower()
     reset = timestamp(window.get('resets_at'))
     scope = None
+    all_models_week = name in ('week', 'weekly', 'current week', 'semaine')
     length = window.get('window_s')
     if not number(length) or length <= 0:
         length = None
         if re.fullmatch(r'5\s*h(?:ours?)?|session', name):
             length = 18000
-        elif re.fullmatch(r'week|weekly|current week|semaine', name):
+        elif all_models_week:
             length = 604800
         elif re.fullmatch(r'month|monthly allowance|monthly|mois', name) and reset is not None:
             end = dt.datetime.fromtimestamp(reset, dt.timezone.utc)
@@ -71,7 +72,7 @@ def window_info(window):
             start = end.replace(year=year, month=month, day=min(end.day, calendar.monthrange(year, month)[1]))
             length = reset - start.timestamp()
     match = re.fullmatch(r'(?:week|semaine)\s+(.+)|(.+)\s+week', name)
-    if match:
+    if match and not all_models_week:
         scope = match.group(1) or match.group(2)
         length = length or 604800
     return label, scope, reset, length

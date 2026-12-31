@@ -4,8 +4,20 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'dashboard/hm_quota.py'
+
+
+@pytest.mark.parametrize('label,scope', [
+    ('Week', None), ('Weekly', None), ('Current week', None), ('Semaine', None),
+    ('Week Opus', 'opus'), ('Opus week', 'opus'), ('Semaine Opus', 'opus'),
+])
+def test_weekly_window_scope(label, scope):
+    from dashboard import hm_quota
+    assert hm_quota.window_info({'label': label}) == (label, scope, None, 604800)
+    assert hm_quota.window_info({'label': label, 'window_s': 12345}) == (label, scope, None, 12345)
 
 
 def test_quota_cli_reserve_and_stale(tmp_path):
